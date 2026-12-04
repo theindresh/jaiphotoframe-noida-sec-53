@@ -30,16 +30,7 @@ export default function ContactCtaBanner() {
               <span>{STUDIO_INFO.phone1}</span>
             </a>
 
-            {/* Button 2: Green WhatsApp Phone Pill */}
-            <a
-              href={`tel:${STUDIO_INFO.phone2}`}
-              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1EBE5B] text-white font-bold px-5 py-3 rounded-full text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
-            >
-              <Phone size={15} />
-              <span>{STUDIO_INFO.phone2}</span>
-            </a>
-
-            {/* Button 3: Red WhatsApp Direct Chat Pill */}
+            {/* Button 2: Red WhatsApp Direct Chat Pill */}
             <a
               href={makeWhatsAppUrl("Namaste! I would like to order a photo frame.")}
               target="_blank"

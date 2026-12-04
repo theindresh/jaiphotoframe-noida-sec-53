@@ -7,6 +7,7 @@ import FloatingWhatsApp from '../components/common/FloatingWhatsApp'
 import MobileStickyBar from '../components/common/MobileStickyBar'
 import CustomizerModal from '../components/modals/CustomizerModal'
 import GalleryLightbox from '../components/modals/GalleryLightbox'
+import WishlistDrawer from '../components/modals/WishlistDrawer'
 import LuxuryLoader from '../components/common/LuxuryLoader'
 
 export default function MainLayout() {
@@ -35,6 +36,7 @@ export default function MainLayout() {
       {/* Global Interactive Modals */}
       <CustomizerModal />
       <GalleryLightbox />
+      <WishlistDrawer />
     </div>
   )
 }

@@ -37,7 +37,7 @@ export default function CustomizerModal() {
     frameType: customFrameType,
     size: customSize,
     matte: customMatte,
-    customNote: customNote || 'Good Memories Forever ❤️',
+    customNote: customNote.trim(),
   })
 
   return (
@@ -168,14 +168,14 @@ export default function CustomizerModal() {
           {/* Step 5: Custom Inscription */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-              5. Custom Message / Inscription
+              5. Custom Message / Inscription <span className="text-stone-400 font-semibold normal-case">(Optional)</span>
             </label>
             <input
               type="text"
               className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-[#8B5E34] focus:outline-hidden text-sm"
               value={customNote}
               onChange={e => setCustomNote(e.target.value)}
-              placeholder="e.g. Good Memories Forever ❤️"
+              placeholder="Leave blank for photo-only, or type a quote..."
             />
           </div>
 
@@ -204,9 +204,11 @@ export default function CustomizerModal() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="text-xs font-bold">
-                  {customNote || 'Your Inscription Here'}
-                </div>
+                {customNote.trim() && (
+                  <div className="text-xs font-bold mt-1.5">
+                    {customNote}
+                  </div>
+                )}
               </div>
             </div>
             <div className="text-xs text-stone-500">

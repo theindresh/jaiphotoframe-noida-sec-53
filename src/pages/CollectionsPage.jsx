@@ -1,19 +1,57 @@
-import { useState } from 'react'
-import { Sparkles, ArrowRight, ShieldCheck, Clock, Award } from 'lucide-react'
+import { useState, useMemo, useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Sparkles, ArrowRight, ShieldCheck, Clock, Award, Search, X } from 'lucide-react'
 import OccasionCard from '../components/cards/OccasionCard'
 import ProductCard from '../components/cards/ProductCard'
 import { OCCASIONS, FEATURED_FRAMES } from '../constants/studioData'
 import { useFrame } from '../context/useFrame'
 
+const FILTER_OPTIONS = [
+  'All',
+  'Collage',
+  'Portrait',
+  'Couple',
+  'Custom',
+  'Baby',
+  'Mugs',
+  'Mobile Covers',
+  'Wall Design',
+  'Gifts',
+]
+
 export default function CollectionsPage() {
-  const [selectedFilter, setSelectedFilter] = useState('All')
+  const [searchParams] = useSearchParams()
+  const initialCat = searchParams.get('category')
+  const [selectedFilter, setSelectedFilter] = useState(
+    initialCat && FILTER_OPTIONS.includes(initialCat) ? initialCat : 'All'
+  )
+  const [searchQuery, setSearchQuery] = useState('')
   const { openCustomModal } = useFrame()
 
-  const filterOptions = ['All', 'Collage', 'Portrait', 'Couple', 'Custom', 'Baby']
+  useEffect(() => {
+    const cat = searchParams.get('category')
+    if (cat && FILTER_OPTIONS.includes(cat)) {
+      setSelectedFilter(cat)
+    }
+  }, [searchParams])
 
-  const filteredProducts = selectedFilter === 'All'
-    ? FEATURED_FRAMES
-    : FEATURED_FRAMES.filter(f => f.category.toLowerCase() === selectedFilter.toLowerCase())
+  const filterOptions = FILTER_OPTIONS
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return FEATURED_FRAMES.filter((f) => {
+      const matchesCat =
+        selectedFilter === 'All' || f.category.toLowerCase() === selectedFilter.toLowerCase()
+      if (!matchesCat) return false
+      if (!q) return true
+      return (
+        f.name.toLowerCase().includes(q) ||
+        f.category.toLowerCase().includes(q) ||
+        (f.desc && f.desc.toLowerCase().includes(q)) ||
+        (f.defaultSize && f.defaultSize.toLowerCase().includes(q))
+      )
+    })
+  }, [selectedFilter, searchQuery])
 
   return (
     <div className="pb-24 bg-[#FAF8F4] min-h-screen">
@@ -119,32 +157,85 @@ export default function CollectionsPage() {
             </div>
           </div>
 
-          {/* Category Filter Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-8 sm:mb-10 scrollbar-none">
-            {filterOptions.map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                  selectedFilter === opt
-                    ? 'bg-[#8B5E34] text-white shadow-xs'
-                    : 'bg-white border border-[#E8D9C5] text-[#383431] hover:border-[#A67C3A] hover:bg-[#F7F1E5]/50'
-                }`}
-                onClick={() => setSelectedFilter(opt)}
-              >
-                {opt}
-              </button>
-            ))}
+          {/* Category Filter Tabs & Search */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 sm:mb-10">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              {filterOptions.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    selectedFilter === opt
+                      ? 'bg-[#8B5E34] text-white shadow-xs'
+                      : 'bg-white border border-[#E8D9C5] text-[#383431] hover:border-[#A67C3A] hover:bg-[#F7F1E5]/50'
+                  }`}
+                  onClick={() => setSelectedFilter(opt)}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full md:w-72 shrink-0">
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search frames, sizes, styles..."
+                className="w-full pl-10 pr-9 py-2.5 rounded-full bg-white border border-[#E8D9C5] focus:border-[#8B5E34] focus:outline-hidden text-sm text-stone-800 placeholder:text-stone-400"
+                aria-label="Search frame collections"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Product Grid — 4 responsive columns on xl/desktop, 3 on lg, 2 on sm, 1 on mobile */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-            {filteredProducts.map((item) => (
-              <div key={item.id} className="h-full">
-                <ProductCard product={item} />
+          {filteredProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+              {filteredProducts.map((item) => (
+                <div key={item.id} className="h-full">
+                  <ProductCard product={item} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-3xl border border-[#E8D9C5] p-10 text-center max-w-lg mx-auto">
+              <p className="font-serif font-bold text-xl text-stone-900 mb-2">
+                No matching frames found
+              </p>
+              <p className="text-sm text-stone-600 mb-5">
+                Try clearing your search or design a custom frame in any size and finish.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFilter('All')
+                    setSearchQuery('')
+                  }}
+                  className="px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+                <Link
+                  to="/custom-frame"
+                  className="px-5 py-2.5 rounded-full bg-[#8B5E34] hover:bg-[#724B28] text-white text-xs font-bold"
+                >
+                  Design Custom Frame
+                </Link>
               </div>
-            ))}
-          </div>
+            </div>
+          )}
 
           {/* Bespoke Custom Frame Banner */}
           <div className="mt-16 sm:mt-20 rounded-3xl p-8 sm:p-12 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8 shadow-2xl relative overflow-hidden bg-gradient-to-br from-stone-900 via-stone-950 to-stone-900 border border-amber-500/30">

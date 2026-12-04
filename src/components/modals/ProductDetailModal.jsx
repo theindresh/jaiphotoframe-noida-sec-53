@@ -70,8 +70,16 @@ export default function ProductDetailModal({ product, onClose }) {
           <div className="overflow-y-auto max-h-[85vh]">
             {/* Frame Visual Display */}
             <div className="px-6 pt-5 pb-4 bg-gradient-to-b from-[#FDFBF8] to-[#F5ECE1] border-b border-[#E8D9C5]/80">
-              <div className="max-w-[260px] mx-auto shadow-lg rounded-xl overflow-hidden">
-                <DummyFrameVisual type={dummyType} name={product.name} />
+              <div className="max-w-[260px] mx-auto shadow-lg rounded-xl overflow-hidden bg-white">
+                {DUMMY_MAP[product.id] ? (
+                  <DummyFrameVisual type={dummyType} name={product.name} />
+                ) : (
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-56 object-cover"
+                  />
+                )}
               </div>
             </div>
 

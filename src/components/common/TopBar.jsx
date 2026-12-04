@@ -1,13 +1,43 @@
+import { useMemo } from 'react'
 import { MapPin, Phone } from 'lucide-react'
 import { STUDIO_INFO } from '../../constants/studioData'
 
+function isStudioOpenIST() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false,
+    }).formatToParts(new Date())
+    const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 12)
+    const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0)
+    const totalMinutes = hour * 60 + minute
+    return totalMinutes >= 10 * 60 && totalMinutes <= 21 * 60 + 30
+  } catch {
+    return true
+  }
+}
+
 export default function TopBar() {
+  const isOpen = useMemo(() => isStudioOpenIST(), [])
+
   return (
     <div className="bg-[#191817] text-[#D1C9BE] text-xs py-2 border-b border-[#A67C3A]/20">
       <div className="content-wrapper flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2 text-[#E6E1DC] font-medium">
+        <div className="flex items-center gap-2.5 text-[#E6E1DC] font-medium">
           <MapPin size={14} className="text-[#C49A53] shrink-0" />
           <span>{STUDIO_INFO.locationBrief}</span>
+          <span
+            className={`hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+              isOpen
+                ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/50'
+                : 'bg-stone-800 text-stone-300 border-stone-700'
+            }`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-stone-400'}`} />
+            {isOpen ? 'Open Now • Till 9:30 PM' : 'Opens 10:00 AM'}
+          </span>
         </div>
 
         <div className="flex items-center gap-4 text-[#D1C9BE]">
@@ -16,10 +46,6 @@ export default function TopBar() {
             <span className="text-stone-400">Call:</span>
             <a href={`tel:${STUDIO_INFO.phone1}`} className="text-[#FAF8F4] font-semibold hover:text-[#C49A53] transition-colors">
               {STUDIO_INFO.phone1}
-            </a>
-            <span className="text-stone-600">|</span>
-            <a href={`tel:${STUDIO_INFO.phone2}`} className="text-[#FAF8F4] font-semibold hover:text-[#C49A53] transition-colors">
-              {STUDIO_INFO.phone2}
             </a>
           </div>
 

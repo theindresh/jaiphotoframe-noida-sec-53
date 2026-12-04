@@ -117,10 +117,6 @@ export default function Footer() {
                   {STUDIO_INFO.phone1}
                 </a>
               </div>
-              <span>/</span>
-              <a href={`tel:${STUDIO_INFO.phone2}`} className="text-[#C49A53] font-bold hover:underline">
-                {STUDIO_INFO.phone2}
-              </a>
             </div>
             <span className="text-[11px] text-stone-500">
               Open 7 Days: {STUDIO_INFO.operatingHours}
